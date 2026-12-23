@@ -1,0 +1,18 @@
+services:
+  wall:
+    build: .
+    ports:
+      - "127.0.0.1:${PHOTO_WALL_PORT:-8000}:8000"
+    environment:
+      PHOTO_WALL_ARCHIVE_DAYS: ${PHOTO_WALL_ARCHIVE_DAYS:-30}
+    volumes:
+      - data:/app/data
+      - uploads:/app/uploads
+      - image:/app/image
+      - thumbnails:/app/thumbnails
+      - ${PHOTO_WALL_LIBRARY:-./library}:/app/library:ro
+volumes:
+  data:
+  uploads:
+  image:
+  thumbnails:

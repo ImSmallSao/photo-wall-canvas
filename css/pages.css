@@ -1,0 +1,363 @@
+/* ===== 对齐辅助线 ===== */
+.snap-line {
+    position: absolute;
+    pointer-events: none;
+    z-index: 1000;
+    background: var(--color-primary);
+    opacity: 0.6;
+}
+
+.snap-line-h {
+    left: 0;
+    width: 100%;
+    height: 1px;
+}
+
+.snap-line-v {
+    top: 0;
+    width: 1px;
+    height: 100%;
+}
+
+/* ===== 连线动画 ===== */
+@keyframes connFadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+g[data-connection-id].conn-animate-in {
+    animation: connFadeIn 0.35s ease-out;
+}
+
+/* ===== 画布空状态 ===== */
+.canvas-empty-state {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 5;
+}
+
+.empty-state-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    color: var(--text-muted);
+    text-align: center;
+    opacity: 0.7;
+}
+
+.empty-state-content i {
+    font-size: 3rem;
+    opacity: 0.4;
+}
+
+.empty-state-content h3 {
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.empty-state-content p {
+    font-size: 0.85rem;
+    max-width: 280px;
+    line-height: 1.5;
+}
+
+.empty-hint-mobile {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .empty-hint-desktop {
+        display: none;
+    }
+    .empty-hint-mobile {
+        display: block;
+    }
+}
+
+/* ===== 页导航栏 ===== */
+.page-nav-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 56px;
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border-top: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 0 16px;
+    gap: 8px;
+}
+
+.page-nav-content {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+    overflow: hidden;
+}
+
+.page-nav-arrow {
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+}
+
+.page-nav-arrow:hover {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+}
+
+.page-nav-arrow:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.page-nav-info {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    flex-shrink: 0;
+    margin-left: 4px;
+}
+
+.page-nav-info input {
+    width: 36px;
+    height: 28px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    color: var(--text-primary);
+    text-align: center;
+    font-size: 0.8rem;
+    outline: none;
+}
+
+.page-nav-info input:focus {
+    border-color: var(--color-primary);
+}
+
+.page-nav-add {
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 6px;
+    background: var(--bg-tertiary);
+    color: var(--color-primary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+}
+
+.page-nav-add:hover {
+    background: var(--color-primary);
+    color: white;
+}
+
+/* 翻页按钮（画布两侧，Windows 照片查看器风格） */
+.page-flip-btn {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 120px;
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    z-index: 90;
+    transition: all 0.25s ease;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0);
+}
+
+.page-flip-btn:hover {
+    background: rgba(0, 0, 0, 0.15);
+    color: rgba(255, 255, 255, 0.9);
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.page-flip-btn.prev {
+    left: 0;
+    padding-left: 20px;
+    justify-content: flex-start;
+}
+
+.page-flip-btn.next {
+    right: 0;
+    padding-right: 20px;
+    justify-content: flex-end;
+}
+
+.page-flip-btn:disabled {
+    opacity: 0 !important;
+    cursor: default;
+    pointer-events: none;
+}
+
+/* ===== 翻页动画：视口窗口平移（ViewPager 风格）===== */
+
+/* overlay 容器：填满整个视口，背景与 canvas-wrapper 一致 */
+.page-flip-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 40;
+    overflow: hidden;
+    opacity: 0;
+    /* 无 transition: 翻页期间 overlay 立即出现/消失, 避免被真实画布透出 */
+    /* 关键：使用 .canvas-wrapper 的背景色变量，避免动画结束后黑→蓝闪烁 */
+    background: var(--bg-wrapper, var(--bg-secondary));
+}
+.page-flip-overlay.active {
+    opacity: 1;
+}
+
+/* sheet 容器 */
+.page-flip-sheet {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* 快照移动层：大小等于视口，内部裁剪，无背景色 */
+.page-flip-snap {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    will-change: transform;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    transform: translateZ(0);
+}
+.page-flip-snap-target { display: none; }
+
+/* 快照内部的 wrapper：背景色透明（让 overlay 颜色透出），但不重置 backgroundImage */
+.page-flip-snap > * {
+    transform-origin: 0 0;
+    will-change: transform;
+    background-color: transparent;
+}
+
+/* 翻页期间装饰元素隐藏（性能优化）*/
+.page-flip-sheet.flipping .photo-decoration,
+.page-flip-sheet.flipping .deco-handle,
+.page-flip-sheet.flipping .deco-hotzone,
+.page-flip-sheet.flipping .resize-handle,
+.page-flip-sheet.flipping .deco-rotate-handle {
+    display: none !important;
+}
+
+/* ===== 应用动画 ===== */
+/* Next 方向: 当前视口窗口向左滑出，目标窗口从右侧滑入 */
+.flip-next .page-flip-snap-current { animation: snapOutLeft  0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+.flip-next .page-flip-snap-target  { display: block; animation: snapInRight 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+
+/* Prev 方向: 当前视口窗口向右滑出，目标窗口从左侧滑入 */
+.flip-prev .page-flip-snap-current { animation: snapOutRight 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+.flip-prev .page-flip-snap-target  { display: block; animation: snapInLeft  0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+
+/* 关键帧：translateX(-100%) 基于移动层自身宽度（即视口宽度） */
+@keyframes snapOutLeft {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-100%); }
+}
+@keyframes snapInRight {
+    from { transform: translateX(100%); }
+    to   { transform: translateX(0); }
+}
+@keyframes snapOutRight {
+    from { transform: translateX(0); }
+    to   { transform: translateX(100%); }
+}
+@keyframes snapInLeft {
+    from { transform: translateX(-100%); }
+    to   { transform: translateX(0); }
+}
+
+#wall-save-status {
+    position: fixed;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: 12px;
+    z-index: 1001;
+    max-width: 85vw;
+    padding: 6px 12px;
+    border-radius: 18px;
+    border: 1px solid #ffffff38;
+    font: 13px/1.4 system-ui, sans-serif;
+    color: white;
+    background: #9a3e15;
+    cursor: pointer;
+}
+#wall-save-status:disabled {
+    background: #23333cde;
+    pointer-events: none;
+}
+@media print { #wall-save-status { display: none; } }
+
+.export-options { margin: 8px 0; font-size: 13px; }
+.export-options summary { cursor: pointer; }
+.export-options label { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+.export-options select { padding: 4px; border-radius: 5px; }
+@media (prefers-reduced-motion: reduce) {
+    .photo-item, .node, .sidebar-btn { transition: none; }
+}
+#resources { margin: auto; width: min(90vw, 540px); padding: 24px; color: var(--text-primary); background: var(--bg-secondary, #242732); border: 1px solid #80808066; border-radius: 14px; }
+#resources::backdrop { background: #0008; }
+#resources form { float: right; }
+#resources button, #resources input { padding: 8px 12px; border-radius: 6px; border: 1px solid #8887; color: inherit; background: transparent; }
+#resources input { width: 100%; margin: 16px 0; }
+#resources ul { max-height: 40vh; overflow: auto; }
+#resources li { padding: 8px 0; overflow-wrap: anywhere; border-bottom: 1px solid #8884; }
+#resources output { display: block; margin: 16px 0; }
+#resources #pack-project { background: #16675f; color: white; }
+.project-actions {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.project-dialog {margin:auto;width:min(92vw,460px);max-height:90vh;overflow:auto;padding:24px;color:var(--text-primary);background:var(--bg-card);border:1px solid #8885;border-radius:16px;box-shadow:0 12px 60px #0004}
+.project-dialog::backdrop {background:#10162499}
+.project-dialog form:first-child {float:right}
+.project-dialog fieldset {border:none;min-width:0;padding:0}
+.project-dialog label {display:flex;align-items:center;gap:10px;margin:16px 0}
+.project-dialog select,.project-dialog button {border:1px solid #8886;padding:8px 12px;border-radius:8px;color:inherit;background:var(--bg-card);cursor:pointer}
+.project-dialog select {flex:1;min-width:0}
+.project-dialog p,.project-dialog output {display:block;white-space:pre-line;overflow-wrap:anywhere;font-size:14px;line-height:1.7;margin:14px 0}
+.project-dialog output {padding:12px;background:#659bce17;border-radius:8px}
+.project-dialog .primary {width:100%;background:#176c62;color:white;font-weight:600}
+.project-dialog button:disabled {opacity:.55;cursor:wait}
+#project-walls {max-height:22vh;overflow:auto}
+#project-walls label {margin:6px 0;overflow-wrap:anywhere}
+#music-option[hidden] {display:none}
+#resources li img {width:38px;height:38px;object-fit:contain;margin-right:10px;vertical-align:middle}

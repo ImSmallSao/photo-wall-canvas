@@ -1,0 +1,48 @@
+# Thumbnails (user images)
+thumbnails/
+
+# Data files (user content)
+data/
+
+# Decoration images (sensitive)
+image/
+
+# User uploads
+uploads/
+
+# Claude
+.claude/
+
+# Backups
+*.bak
+*.bak2
+*.backup
+*.v*_backup
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# npm (project uses vanilla JS, no npm deps)
+package-lock.json
+node_modules/
+
+# Local-only runtime files
+.env*
+!.env.example
+library/
+.tmp/
+*.pem
+*.key
+*.zip
+__pycache__/
+.venv/

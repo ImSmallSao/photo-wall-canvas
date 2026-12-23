@@ -1,0 +1,12 @@
+{
+  "name": "photo-wall",
+  "version": "0.9.0-beta.1",
+  "private": true,
+  "description": "支持多页面、照片和节点连线的电子照片墙",
+  "type": "module",
+  "scripts": {
+    "start": "php -S 127.0.0.1:8000 router.php",
+    "test": "node --test tests/*.test.js && python3 tests/smoke.py && python3 tests/demo.py"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,14 @@
+**
+!api/
+!api/*.php
+!assets/
+!assets/**
+!css/
+!css/*.css
+!js/
+!js/*.js
+!index.html
+!style.css
+!image-viewer.css
+!router.php
+!LICENSE

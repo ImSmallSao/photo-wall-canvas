@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>地图式照片墙 - 无限画布</title>
+
+    <!-- 字体 -->
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+
+    <!-- Howler.js -->
+    <script src="assets/howler/howler.min.js"></script>
+
+    <!-- html2canvas -->
+    <script src="assets/html2canvas.min.js"></script>
+
+    <!-- 样式文件 -->
+    <link rel="stylesheet" href="style.css">
+    <!-- 图片查看器 -->
+    <link rel="stylesheet" href="css/canvas.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="css/mobile.css">
+    <link rel="stylesheet" href="css/account.css">
+    <link rel="stylesheet" href="css/utilities.css">
+    <link rel="stylesheet" href="css/connections.css">
+    <link rel="stylesheet" href="css/history.css">
+    <link rel="stylesheet" href="css/music.css">
+    <link rel="stylesheet" href="css/pages.css">
+    <link rel="stylesheet" href="css/materials.css">
+    <link rel="stylesheet" href="image-viewer.css">
+    <!-- 图标 -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📸</text></svg>">
+</head>
+<body data-theme="dark">
+    <!-- 登录覆盖层 -->
+    <div class="login-overlay" id="login-overlay" style="display:none">
+        <div class="login-card">
+            <div class="login-header">
+                <i class="fas fa-images"></i>
+                <h2 id="login-title">地图式照片墙</h2>
+                <p id="login-subtitle">请登录后继续使用</p>
+            </div>
+            <div class="login-form">
+                <div class="login-field">
+                    <label><i class="fas fa-user"></i> 用户名</label>
+                    <input type="text" id="login-username" placeholder="请输入用户名" autocomplete="username">
+                </div>
+                <div class="login-field">
+                    <label><i class="fas fa-lock"></i> 密码</label>
+                    <input type="password" id="login-password" placeholder="请输入密码" autocomplete="current-password">
+                </div>
+                <button class="login-submit" id="login-submit"><i class="fas fa-sign-in-alt"></i> 登录</button>
+            </div>
+            <div class="login-error" id="login-error"></div>
+        </div>
+    </div>
+
+    <!-- 用户管理弹窗 -->
+    <div class="user-manager-overlay" id="user-manager-overlay" style="display:none">
+        <div class="user-manager-modal">
+            <div class="user-manager-header">
+                <h3><i class="fas fa-users-cog"></i> 用户管理</h3>
+                <button class="user-manager-close" id="user-manager-close"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="user-manager-body">
+                <div class="create-user-section">
+                    <h4>创建新用户</h4>
+                    <div class="create-user-form">
+                        <input type="text" id="new-username" placeholder="用户名" autocomplete="off">
+                        <input type="password" id="new-password" placeholder="密码" autocomplete="new-password">
+                        <input type="password" id="new-password-confirm" placeholder="确认密码" autocomplete="new-password">
+                        <button class="btn-primary" id="create-user-btn"><i class="fas fa-plus"></i> 创建</button>
+                    </div>
+                    <div class="create-user-error" id="create-user-error"></div>
+                </div>
+                <div class="user-list-section">
+                    <h4>用户列表</h4>
+                    <table class="user-list-table">
+                        <thead>
+                            <tr>
+                                <th>用户名</th>
+                                <th>角色</th>
+                                <th>创建者</th>
+                                <th>创建时间</th>
+                            </tr>
+                        </thead>
+                        <tbody id="user-list-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主容器 -->
+    <div class="app-container">
+        <!-- 顶部控制栏 -->
+        <header class="app-header">
+            <div class="header-left">
+                <button class="control-btn back-to-parent-btn" id="back-to-parent" title="返回上级" style="display: none;">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div class="header-title-group">
+                    <h1 class="app-title">
+                        <i class="fas fa-map"></i>
+                        <span id="current-wall-name">地图式照片墙</span>
+                    </h1>
+                    <nav class="wall-breadcrumb" id="wall-breadcrumb"></nav>
+                </div>
+            </div>
+
+            <div class="header-controls">
+                <!-- 缩放控制 -->
+                <div class="control-group">
+                    <button class="control-btn" id="zoom-out" title="缩小">
+                        <i class="fas fa-search-minus"></i>
+                    </button>
+                    <div class="zoom-display">
+                        <span id="zoom-level">100%</span>
+                    </div>
+                    <button class="control-btn" id="zoom-in" title="放大">
+                        <i class="fas fa-search-plus"></i>
+                    </button>
+                </div>
+
+                <!-- 撤销/重做 -->
+                <div class="control-group">
+                    <button class="control-btn" id="undo-btn" title="撤销 (Ctrl+Z)">
+                        <i class="fas fa-undo"></i>
+                    </button>
+                    <button class="control-btn" id="redo-btn" title="重做 (Ctrl+Y)">
+                        <i class="fas fa-redo"></i>
+                    </button>
+                </div>
+
+                <!-- 视图控制 -->
+                <div class="control-group">
+                    <button class="control-btn" id="reset-view" title="重置视图">
+                        <i class="fas fa-crosshairs"></i>
+                    </button>
+                    <button class="control-btn" id="fit-to-screen" title="适应屏幕">
+                        <i class="fas fa-expand"></i>
+                    </button>
+                </div>
+
+                <!-- 模式切换 -->
+                <div class="control-group">
+                    <button class="control-btn active" id="view-mode" title="查看模式">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                    <button class="control-btn" id="edit-mode" title="编辑模式">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="control-btn" id="bg-decoration-btn" title="画布设置与装饰">
+                        <i class="fas fa-layer-group"></i>
+                    </button>
+                </div>
+
+                <!-- 页面管理 -->
+                <div class="control-group page-controls">
+                    <button class="control-btn" id="delete-page-btn" title="删除当前页">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="header-right">
+                <!-- 搜索框 -->
+                <div class="search-container">
+                    <input type="text" id="search-input" placeholder="搜索照片留言...">
+                    <i class="fas fa-search search-icon"></i>
+                </div>
+
+                <!-- 主题切换 -->
+                <button class="theme-toggle" id="theme-toggle" title="切换主题">
+                    <i class="fas fa-moon"></i>
+                </button>
+
+                <!-- 用户管理（仅管理员可见） -->
+                <button class="control-btn" id="user-manager-btn" title="用户管理" style="display:none">
+                    <i class="fas fa-users-cog"></i>
+                </button>
+
+                <!-- 当前用户 / 登出 -->
+                <div class="user-menu" id="user-menu" style="display:none">
+                    <span class="user-name" id="current-user-name"></span>
+                    <button class="control-btn" id="logout-btn" title="登出">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+
+            </div>
+        </header>
+
+        <!-- 预览模式提示条 -->
+        <div class="preview-banner" id="preview-banner" style="display:none;">
+            <div class="preview-banner-content">
+                <i class="fas fa-eye"></i>
+                <span>正在预览历史版本 <strong id="preview-version-name">-</strong></span>
+                <button class="preview-exit-btn" id="preview-exit-btn">
+                    <i class="fas fa-times"></i> 退出预览
+                </button>
+            </div>
+        </div>
+
+        <!-- 主工作区 -->
+        <main class="main-workspace">
+            <!-- 左侧边栏 - 管理功能 -->
+            <aside class="sidebar sidebar-left">
+                <!-- 墙管理 -->
+                <div class="sidebar-section wall-management">
+                    <h3 class="sidebar-title">
+                        <i class="fas fa-columns"></i>
+                        照片墙管理
+                    </h3>
+                    <div class="wall-list-container">
+                        <div class="wall-list" id="wall-list">
+                            <!-- 墙列表将在这里动态渲染 -->
+                        </div>
+                        <div class="wall-actions">
+                            <div class="wall-action-buttons">
+                                <button class="sidebar-btn" id="add-main-wall-btn">
+                                    <i class="fas fa-plus"></i>
+                                    新建主墙
+                                </button>
+                                <button class="sidebar-btn" id="add-child-wall-btn">
+                                    <i class="fas fa-plus"></i>
+                                    新建子墙
+                                </button>
+                            </div>
+                            <div class="wall-action-buttons">
+                                <button class="sidebar-btn small-btn" id="rename-wall-btn">
+                                    <i class="fas fa-edit"></i>
+                                    重命名
+                                </button>
+                                <button class="sidebar-btn small-btn danger-btn" id="delete-wall-btn">
+                                    <i class="fas fa-trash"></i>
+                                    删除
+                                </button>
+                            </div>
+                            <div class="project-actions">
+                                <button class="sidebar-btn small-btn" id="export-wall-btn">导出项目</button>
+                                <button class="sidebar-btn small-btn" id="import-wall-btn">导入项目</button>
+                                <button class="sidebar-btn small-btn" id="export-image-btn">保存图片</button>
+                                <button class="sidebar-btn small-btn" id="open-materials">资源中心</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3 class="sidebar-title">
+                        <i class="fas fa-layer-group"></i>
+                        照片管理
+                    </h3>
+                    <div class="photo-count">
+                        <span class="count-number" id="photo-count">16</span>
+                        <span class="count-label">张照片</span>
+                    </div>
+                    <button class="sidebar-btn" id="add-photo-btn">
+                        <i class="fas fa-plus-circle"></i>
+                        添加照片
+                    </button>
+                    <button class="sidebar-btn" id="add-node-btn">
+                        <i class="fas fa-map-marker-alt"></i>
+                        添加节点
+                    </button>
+                </div>
+
+                <!-- 历史版本 -->
+                <div class="sidebar-section backup-section">
+                    <h3 class="sidebar-title backup-toggle" id="backup-toggle">
+                        <i class="fas fa-history"></i>
+                        历史版本
+                        <i class="fas fa-chevron-down backup-chevron" id="backup-chevron"></i>
+                    </h3>
+                    <div class="backup-content" id="backup-content">
+                        <div class="backup-actions">
+                            <button class="sidebar-btn small-btn" id="mark-version-btn">
+                                <i class="fas fa-bookmark"></i>
+                                标记当前版本
+                            </button>
+                            <button class="sidebar-btn small-btn" id="refresh-backups-btn">
+                                <i class="fas fa-sync-alt"></i>
+                                刷新
+                            </button>
+                        </div>
+                        <div class="backup-tabs" id="backup-tabs">
+                            <button class="backup-tab active" data-tab="backups">
+                                <i class="fas fa-history"></i> 历史版本
+                            </button>
+                            <button class="backup-tab" data-tab="trash">
+                                <i class="fas fa-trash-alt"></i> 回收站
+                            </button>
+                        </div>
+                        <small id="backup-summary"></small>
+                        <div class="backup-list" id="backup-list">
+                            <!-- 备份列表将在这里动态渲染 -->
+                        </div>
+                        <div class="backup-empty" id="backup-empty" style="display:none;">
+                            <i class="fas fa-box-open"></i> 暂无历史版本
+                        </div>
+                        <div class="trash-list" id="trash-list" style="display:none;">
+                            <!-- 回收站列表将在这里动态渲染 -->
+                        </div>
+                        <div class="trash-empty" id="trash-empty" style="display:none;">
+                            <i class="fas fa-trash"></i> 回收站为空
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- 主画布区域 -->
+            <div class="canvas-container">
+                <!-- 移动端汉堡菜单按钮 -->
+                <button class="mobile-menu-toggle" id="mobile-menu-toggle" title="菜单">
+                    <i class="fas fa-bars"></i>
+                </button>
+
+                <!-- 移动端长按上下文菜单 -->
+                <div class="mobile-context-menu" id="mobile-context-menu" style="display:none;">
+                    <button data-action="edit"><i class="fas fa-edit"></i> 编辑</button>
+                    <button data-action="connect"><i class="fas fa-link"></i> 连线</button>
+                    <button data-action="delete"><i class="fas fa-trash"></i> 删除</button>
+                </div>
+
+                <!-- 移动端底部快捷工具栏 -->
+                <div class="mobile-bottom-bar" id="mobile-bottom-bar">
+                    <button id="mobile-add-photo" title="添加照片"><i class="fas fa-image"></i></button>
+                    <button id="mobile-add-node" title="添加节点"><i class="fas fa-shapes"></i></button>
+                    <button id="mobile-view-mode" title="查看模式"><i class="fas fa-eye"></i></button>
+                    <button id="mobile-edit-mode" title="编辑模式"><i class="fas fa-edit"></i></button>
+                    <button id="mobile-fit-screen" title="适应屏幕"><i class="fas fa-expand"></i></button>
+                    <button id="mobile-map" aria-pressed="false" aria-label="小地图"><i class="fas fa-map"></i></button>
+                    <button id="mobile-zoom-out" title="缩小"><i class="fas fa-search-minus"></i></button>
+                    <button id="mobile-zoom-in" title="放大"><i class="fas fa-search-plus"></i></button>
+                </div>
+
+                <div class="canvas-wrapper" id="canvas-wrapper">
+                    <canvas hidden width="400" id="wall-map" aria-label="点击或拖动定位画布"></canvas>
+                    <!-- 翻页按钮 -->
+                    <button class="page-flip-btn prev" id="page-flip-prev" title="上一页"><i class="fas fa-chevron-left"></i></button>
+                    <button class="page-flip-btn next" id="page-flip-next" title="下一页"><i class="fas fa-chevron-right"></i></button>
+
+                    <!-- 翻页动画遮罩 -->
+                    <div class="page-flip-overlay" id="page-flip-overlay">
+                        <div class="page-flip-sheet" id="page-flip-sheet">
+                            <div class="page-flip-snap page-flip-snap-current"></div>
+                            <div class="page-flip-snap page-flip-snap-target"></div>
+                        </div>
+                    </div>
+
+                    <!-- 框选矩形 -->
+                    <div class="lasso-rectangle" id="lasso-rectangle"></div>
+                    <!-- 对齐辅助线 -->
+                    <div class="snap-line snap-line-h" id="snap-line-h" style="display:none;"></div>
+                    <div class="snap-line snap-line-v" id="snap-line-v" style="display:none;"></div>
+                    <div class="infinite-canvas" id="infinite-canvas">
+                        <!-- 照片将在这里动态渲染 -->
+                        <div class="photos-container" id="photos-container"></div>
+
+                        <!-- 节点将在这里动态渲染 -->
+                        <div class="nodes-container" id="nodes-container"></div>
+
+                        <!-- 连线将在这里动态渲染 -->
+                        <div class="connections-container" id="connections-container"></div>
+
+                        <!-- 当前视图指示器 (调试用，默认隐藏) -->
+                        <div class="viewport-indicator" id="viewport-indicator" style="display:none;">
+                            <div class="indicator-content">
+                                <i class="fas fa-expand-arrows-alt"></i>
+                                <span>视口区域</span>
+                            </div>
+                        </div>
+
+                        <!-- 空状态提示 -->
+                        <div class="canvas-empty-state" id="canvas-empty-state" style="display:none;">
+                            <div class="empty-state-content">
+                                <i class="fas fa-images"></i>
+                                <h3>这是一面空墙</h3>
+                                <p class="empty-hint-desktop">点击左上角的「添加照片」或「添加节点」开始创作吧</p>
+                                <p class="empty-hint-mobile">点击底部工具栏的「添加照片」或「添加节点」开始创作吧</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 临时连接线SVG（在canvas-wrapper层级，不受infinite-canvas的transform影响） -->
+                <svg id="temp-connection-svg" style="position:absolute;top:0;left:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:9999;"></svg>
+
+                <!-- 页导航栏 -->
+                <div class="page-nav-bar" id="page-nav-bar">
+                    <div class="page-nav-content">
+                        <button class="page-nav-arrow" id="page-prev" title="上一页"><i class="fas fa-chevron-left"></i></button>
+                        <div class="page-nav-info">
+                            <input type="number" id="page-nav-input" min="1" value="1">
+                            <span class="page-nav-total">/ <span id="page-nav-total">1</span></span>
+                        </div>
+                        <button class="page-nav-arrow" id="page-next" title="下一页"><i class="fas fa-chevron-right"></i></button>
+                        <button class="page-nav-add" id="page-nav-add" title="新建页"><i class="fas fa-plus"></i></button>
+                    </div>
+                </div>
+
+                <!-- 画布状态栏 -->
+                <div class="canvas-statusbar">
+                    <div class="status-left">
+                        <button id="toggle-map" aria-pressed="false">小地图</button>
+                        <span class="status-item">
+                            <i class="fas fa-arrows-alt"></i>
+                            <span id="canvas-position">X: 0, Y: 0</span>
+                        </span>
+                        <span class="status-item">
+                            <i class="fas fa-expand"></i>
+                            <span id="viewport-size">1280×720</span>
+                        </span>
+                    </div>
+                    <div class="status-center">
+                        <span class="hint" id="canvas-hint">
+                            <i class="fas fa-mouse-pointer"></i>
+                            拖拽平移 • 滚轮缩放 • 双击编辑
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧边栏 - 编辑面板 -->
+            <aside class="sidebar sidebar-right" id="sidebar-right" style="display: none;">
+                <!-- 编辑照片面板 -->
+                <div class="sidebar-section editor-panel" id="editor-panel" style="display: none;">
+                    <h3 class="sidebar-title">
+                        <i class="fas fa-edit"></i>
+                        编辑照片
+                        <button type="button" class="editor-delete" id="delete-photo" aria-label="删除照片" title="删除照片（Delete）">
+                            <i class="fas fa-trash" aria-hidden="true"></i>删除
+                        </button>
+                        <button class="close-editor" id="close-editor">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </h3>
+                    <div class="editor-content">
+                        <div class="editor-preview">
+                            <img id="editor-preview-img" src="" alt="预览">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="edit-my-note">我的备注</label>
+                            <textarea id="edit-my-note" rows="2" placeholder="添加你的备注..."></textarea>
+                        </div>
+                        <div class="photo-notes-list" id="photo-notes-list" style="display: none;"></div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="edit-pos-x">X位置</label>
+                                <input type="number" id="edit-pos-x" step="10">
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-pos-y">Y位置</label>
+                                <input type="number" id="edit-pos-y" step="10">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="edit-width">宽度</label>
+                                <input type="number" id="edit-width" step="10">
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-height">高度</label>
+                                <input type="number" id="edit-height" step="10">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="edit-rotation">旋转角度 <span id="rotation-value">0°</span> <button class="btn-reset" id="reset-rotation" title="重置旋转"><i class="fas fa-undo"></i></button></label>
+                            <input type="range" id="edit-rotation" min="-180" max="180" step="1" value="0">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="photo-radius">圆角</label><input id="photo-radius" type="range" min="0" max="100">
+                            <label for="photo-opacity">不透明度</label><input id="photo-opacity" type="range" min="0.05" max="1" step="0.05">
+                            <label for="photo-frameSize">边框宽度</label><input id="photo-frameSize" type="range" min="0" max="30">
+                            <label for="photo-frameColor">边框颜色</label><input id="photo-frameColor" type="color">
+                            <div class="wall-action-buttons">
+                                <button class="btn-secondary" id="layer-front">置顶</button>
+                                <button class="btn-secondary" id="layer-back">置底</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>装饰</label>
+                            <button class="btn-secondary" id="open-decoration-editor">
+                                <i class="fas fa-magic"></i>
+                                编辑装饰
+                            </button>
+                        </div>
+
+                        <div class="editor-actions">
+                            <button class="btn-primary" id="save-changes">
+                                <i class="fas fa-save"></i>
+                                保存更改
+                            </button>
+                            <button class="btn-secondary" id="start-photo-connection-btn">
+                                <i class="fas fa-link"></i>
+                                连接
+                            </button>
+                            <button class="btn-secondary" id="cancel-edit">
+                                取消
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 装饰编辑器面板 -->
+                <div class="sidebar-section decoration-editor-panel" id="decoration-editor-panel" style="display: none;">
+                    <h3 class="sidebar-title">
+                        <i class="fas fa-magic"></i>
+                        装饰编辑
+                        <button class="close-decoration-editor" id="close-decoration-editor">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </h3>
+                    <div class="editor-content">
+                        <button type="button" class="btn-secondary" data-library="deco">从素材库添加装饰</button>
+                        <!-- 已添加装饰列表 -->
+                        <div class="decoration-list-section">
+                            <div class="decoration-list-header">
+                                <h4 class="decoration-list-title">已添加的装饰</h4>
+                                <button class="toolbar-btn" id="deco-new-group" title="新建分组">＋ 新建分组
+                                </button>
+                            </div>
+                            <div class="decoration-list" id="decoration-list">
+                                <div class="decoration-list-empty">暂无装饰</div>
+                            </div>
+                        </div>
+
+                        <div class="editor-actions">
+                            <button class="btn-secondary" id="back-to-basic-editor">
+                                <i class="fas fa-arrow-left"></i>
+                                返回基础编辑
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 画布设置与装饰编辑器面板 -->
+                <div class="sidebar-section bg-decoration-editor-panel" id="bg-decoration-editor-panel" style="display: none;">
+                    <h3 class="sidebar-title">
+                        <i class="fas fa-layer-group"></i>
+                        画布设置与装饰
+                        <button class="close-decoration-editor" id="close-bg-decoration-editor">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </h3>
+                    <div class="editor-content">
+                        <details class="editor-section">
+                            <summary class="decoration-list-title">画布尺寸</summary>
+                            <div class="canvas-settings-section">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="canvas-width-input">宽度 (px)</label>
+                                        <input type="number" id="canvas-width-input" min="500" step="100" value="3000">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="canvas-height-input">高度 (px)</label>
+                                        <input type="number" id="canvas-height-input" min="500" step="100" value="2000">
+                                    </div>
+                                </div>
+                                <div class="editor-actions">
+                                    <button class="btn-primary" id="apply-canvas-size">
+                                        <i class="fas fa-check"></i> 应用尺寸
+                                    </button>
+                                    <button class="btn-secondary" id="auto-fit-canvas">
+                                        <i class="fas fa-magic"></i> 自适应内容
+                                    </button>
+                                </div>
+                            </div>
+                        </details>
+                        <details class="editor-section">
+                            <summary class="decoration-list-title">平铺背景</summary>
+                            <div class="canvas-tile-section">
+                                <div class="form-group">
+                                    <label class="checkbox-label">
+                                        启用平铺背景 <input type="checkbox" id="bg-tile-enabled">
+                                    </label>
+                                </div>
+                                <div id="bg-tile-controls" style="display: none;">
+                                    <button type="button" class="btn-secondary" data-library="tile">从素材库选择纹理</button>
+                                    <div class="tile-preview" id="bg-tile-preview">
+                                        <span class="tile-preview-placeholder">尚未选择纹理</span>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="bg-tile-size">网格大小 (px)</label>
+                                            <input type="number" id="bg-tile-size" min="20" max="2000" step="10" value="200">
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="bg-tile-opacity">透明度</label>
+                                            <input type="range" id="bg-tile-opacity" min="0" max="1" step="0.05" value="1">
+                                            <span id="bg-tile-opacity-value">100%</span>
+                                        </div>
+                                    </div>
+                                    <button class="btn-secondary" id="bg-tile-clear">
+                                        <i class="fas fa-trash"></i> 清除纹理
+                                    </button>
+                                </div>
+                            </div>
+                        </details>
+                        <details class="editor-section">
+                            <summary class="decoration-list-title">连线默认颜色</summary>
+                            <div class="form-group">
+                                <label for="default-conn-color">连线默认颜色</label>
+                                <input type="color" id="default-conn-color" value="#C62828">
+                            </div>
+                        </details>
+                        <details class="editor-section">
+                            <summary class="decoration-list-title">装饰</summary>
+                            <button type="button" class="btn-secondary" data-library="background">从素材库添加装饰</button>
+                            <div class="decoration-list-section">
+                                <div class="decoration-list-header">
+                                    <button class="toolbar-btn" id="bg-deco-new-group" title="新建分组">＋ 新建分组
+                                    </button>
+                                </div>
+                                <div class="decoration-list" id="bg-decoration-list">
+                                    <div class="decoration-list-empty">暂无画布设置与装饰</div>
+                                </div>
+                            </div>
+
+                        </details>
+                    </div>
+                </div>
+
+                <!-- 编辑节点面板 -->
+                <div class="sidebar-section node-editor-panel" id="node-editor-panel" style="display: none;">
+                    <h3 class="sidebar-title">
+                        <i class="fas fa-puzzle-piece"></i>
+                        编辑节点
+                        <button type="button" class="editor-delete" id="delete-node" aria-label="删除节点" title="删除节点（Delete）">
+                            <i class="fas fa-trash" aria-hidden="true"></i>删除
+                        </button>
+                        <button class="close-node-editor" id="close-node-editor">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </h3>
+                    <div class="editor-content">
+                        <div class="form-group">
+                            <label for="node-title">名称</label>
+                            <input type="text" id="node-title" placeholder="节点名称">
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="node-width">宽度</label>
+                                <input type="number" id="node-width" min="30" max="500" step="10" value="80">
+                            </div>
+                            <div class="form-group">
+                                <label for="node-height">高度</label>
+                                <input type="number" id="node-height" min="30" max="500" step="10" value="80">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="node-fontsize">字体大小</label>
+                            <input type="number" id="node-fontsize" min="10" max="48" step="2" value="14">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="node-color">底色</label>
+                            <input type="color" id="node-color" value="#6366f1">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="node-bg-opacity">底色透明度 <span id="node-bg-opacity-value">100%</span></label>
+                            <input type="range" id="node-bg-opacity" min="0" max="100" step="1" value="100">
+                        </div>
+
+                        <div class="form-group" id="node-picture">
+                            <label>背景照片</label>
+                            <button type="button" class="btn-secondary" id="node-picture-pick">从装饰素材库选择</button>
+                            <div id="node-picture-convert">
+                                <select id="node-picture-source" aria-label="选择节点装饰"></select>
+                                <button type="button" class="btn-secondary" id="node-picture-use">将装饰转为背景</button>
+                            </div>
+                            <div id="node-picture-options">
+                                <select id="node-picture-fit" aria-label="照片显示方式">
+                                    <option value="cover">铺满裁剪</option><option value="contain">完整显示</option>
+                                </select>
+                                <label for="node-picture-alpha">照片不透明度 <output id="node-picture-percent"></output></label>
+                                <input type="range" id="node-picture-alpha" min="0" max="100">
+                                <label for="node-picture-zoom">照片缩放 <output id="node-picture-scale"></output></label>
+                                <input type="range" id="node-picture-zoom" min="100" max="400" step="5">
+                                <div class="node-style-row">
+                                    <button type="button" class="btn-secondary" id="node-picture-pan" aria-pressed="false">调整构图</button>
+                                    <button type="button" class="btn-secondary" id="node-picture-reset">居中复位</button>
+                                </div>
+                                <small id="node-picture-tip" hidden>在画布上的节点内拖动照片，完成后再次点击按钮。</small>
+                                <button type="button" class="btn-secondary" id="node-picture-remove">移除背景照片</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="node-textcolor">字体颜色</label>
+                            <input type="color" id="node-textcolor" value="#ffffff">
+                        </div>
+
+                        <details class="node-styles">
+                            <summary>文字排版</summary>
+                            <label>字体<select id="ns-font"><option value="inherit">默认字体</option><option value="sans-serif">黑体</option><option value="serif">宋体</option><option value="monospace">等宽</option></select></label>
+                            <label>字重<select id="ns-weight"><option value="400">常规</option><option value="600">半粗</option><option value="700">粗体</option><option value="900">特粗</option></select></label>
+                            <label>水平对齐<select id="ns-align"><option value="left">左对齐</option><option value="center">居中</option><option value="right">右对齐</option></select></label>
+                            <label>垂直对齐<select id="ns-vertical"><option value="flex-start">顶部</option><option value="center">居中</option><option value="flex-end">底部</option></select></label>
+                            <label>描边宽度<input id="ns-stroke" type="number" min="0" max="4" step="0.5"></label>
+                            <label>描边颜色<input id="ns-ink" type="color"></label>
+                            <label>文字阴影<input id="ns-shadow" type="checkbox"></label>
+                        </details>
+                        <details class="node-styles">
+                            <summary>边框与圆角</summary>
+                            <label>外框宽度<input id="ns-width" type="number" min="0" max="32"></label>
+                            <label>边框颜色<input id="ns-color" type="color"></label>
+                            <label>线型<select id="ns-line"><option value="solid">实线</option><option value="dashed">虚线</option><option value="dotted">点线</option></select></label>
+                            <label>圆角半径<input id="ns-radius" type="number" min="0" max="250"></label>
+                            <small>圆角半径仅用于圆角矩形，单位为像素。</small>
+                        </details>
+                        <details class="node-styles">
+                            <summary>样式预设</summary>
+                            <div class="node-style-row"><button id="ns-copy">复制样式</button><button id="ns-paste">粘贴样式</button></div>
+                            <label>预设<select id="ns-presets"></select></label>
+                            <div class="node-style-row"><button id="ns-save">另存</button><button id="ns-apply">应用</button><button id="ns-delete">删除</button></div>
+                            <small>预设保存在本机浏览器，仅应用外观，保留照片、内容和尺寸。</small>
+                        </details>
+                        <div class="form-group">
+                            <label for="node-subwall">关联照片墙</label>
+                            <select id="node-subwall">
+                                <option value="">-- 不关联 --</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>形状</label>
+                            <div class="shape-selector">
+                                <button class="shape-btn active" data-shape="roundedRect" title="圆角矩形">
+                                    <i class="fas fa-square"></i>
+                                </button>
+                                <button class="shape-btn" data-shape="circle" title="圆形">
+                                    <i class="fas fa-circle"></i>
+                                </button>
+                                <button class="shape-btn" data-shape="rect" title="矩形">
+                                    <i class="fas fa-square-full"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="editor-actions">
+                            <button class="btn-primary" id="save-node-changes">
+                                <i class="fas fa-save"></i>
+                                保存更改
+                            </button>
+                            <button class="btn-secondary" id="open-node-decoration-editor">
+                                <i class="fas fa-palette"></i>
+                                装饰
+                            </button>
+                            <button class="btn-secondary" id="start-connection-btn">
+                                <i class="fas fa-link"></i>
+                                连接
+                            </button>
+                            <button class="btn-secondary" id="cancel-node-edit">
+                                取消
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 编辑连接面板 -->
+                <div class="sidebar-section connection-editor-panel" id="connection-editor-panel" style="display: none;">
+                    <h3 class="sidebar-title">
+                        <i class="fas fa-link"></i>
+                        编辑连接
+                        <button type="button" class="editor-delete" id="delete-connection" aria-label="删除连接" title="删除连接（Delete）">
+                            <i class="fas fa-trash" aria-hidden="true"></i>删除
+                        </button>
+                        <button class="close-connection-editor" id="close-connection-editor">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </h3>
+                    <div class="editor-content">
+                        <div class="connection-info">
+                            <p>从: <span id="conn-from-name">-</span></p>
+                            <p>到: <span id="conn-to-name">-</span></p>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="line-lineStyle">线型</label>
+                            <select id="line-lineStyle"><option value="yarn">毛线</option><option value="solid">实线</option><option value="dashed">虚线</option></select>
+                            <label for="line-width">线条宽度</label><input id="line-width" type="range" min="1" max="20">
+                            <label for="conn-color">连线颜色</label>
+                            <input type="color" id="conn-color" value="#C62828">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="conn-sag">下垂量</label>
+                            <input type="range" id="conn-sag" min="-1500" max="1500" step="10" value="50">
+                            <span id="conn-sag-value">50</span>
+                        </div>
+
+                        <div class="form-group curve-options">
+                            <label for="curve-curveMode">曲线模式</label>
+                            <select id="curve-curveMode"><option value="auto">自动</option><option value="gravity">重力悬挂</option><option value="manual">手动定形</option></select>
+                            <label for="curve-slack">松弛度</label><input type="range" id="curve-slack" min="0" max="180">
+                            <label for="curve-lineOpacity">不透明度</label><input type="range" id="curve-lineOpacity" min="10" max="100">
+                            <label><input type="checkbox" id="curve-motion"> 毛线自然摆动</label>
+                            <label for="curve-elasticity">摆动强度</label><input type="range" id="curve-elasticity" min="0" max="100">
+                            <label for="curve-damping">阻尼</label><input type="range" id="curve-damping" min="9" max="26">
+                            <label><input type="checkbox" id="curve-flow"> 虚线流动</label>
+                            <label><input type="checkbox" id="curve-shadow"> 柔和投影</label>
+                            <label for="curve-fromAnchor">起点位置</label><select id="curve-fromAnchor"></select>
+                            <label for="curve-toAnchor">终点位置</label><select id="curve-toAnchor"></select>
+                            <label for="curve-pin">端点样式</label>
+                            <select id="curve-pin"><option value="none">隐藏</option><option value="pin">图钉</option><option value="ring">圆环</option></select>
+                            <div class="wall-action-buttons">
+                                <button class="btn-secondary" id="curve-up">连线置顶</button>
+                                <button class="btn-secondary" id="curve-down">连线置底</button>
+                            </div>
+                            <button class="btn-secondary" id="curve-default">设为本页新线默认样式</button>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </main>
+
+        <!-- 本地文件导入（隐藏） -->
+        <input type="file" id="local-file-input" accept="image/jpeg,image/png,image/gif,image/webp,image/bmp,image/heic,image/heif" multiple style="position:absolute;opacity:0;width:0;height:0;overflow:hidden;">
+
+        <!-- 照片选择弹窗 -->
+        <div class="photo-picker-overlay" id="photo-picker-overlay">
+            <div class="photo-picker-modal">
+                <div class="picker-header">
+                    <h3><i class="fas fa-images"></i> 选择照片</h3>
+                    <div class="picker-folder-tabs" id="picker-folder-tabs">
+                        <button class="folder-tab active" data-folder="all">全部</button>
+                    </div>
+                    <div class="picker-header-actions">
+                        <div class="picker-size-toggle" id="picker-size-toggle">
+                            <button class="picker-size-btn active" data-size="small" title="小"><i class="fas fa-compress"></i></button>
+                            <button class="picker-size-btn" data-size="medium" title="中"><i class="fas fa-expand"></i></button>
+                            <button class="picker-size-btn" data-size="large" title="大"><i class="fas fa-expand-arrows-alt"></i></button>
+                        </div>
+                        <button class="picker-close" id="picker-close"><i class="fas fa-times"></i></button>
+                    </div>
+                </div>
+                <div class="picker-body">
+                    <div class="picker-loading" id="picker-loading">
+                        <i class="fas fa-spinner fa-spin"></i> 加载中...
+                    </div>
+                    <div class="thumb-progress" id="thumb-progress" style="display:none">
+                        <div class="thumb-progress-bar">
+                            <div class="thumb-progress-fill" id="thumb-progress-fill"></div>
+                        </div>
+                        <span class="thumb-progress-text" id="thumb-progress-text"></span>
+                    </div>
+                    <div class="thumb-progress" id="upload-progress" style="display:none">
+                        <div class="thumb-progress-bar">
+                            <div class="thumb-progress-fill" id="upload-progress-fill"></div>
+                        </div>
+                        <span class="thumb-progress-text" id="upload-progress-text">0%</span>
+                    </div>
+                    <div class="picker-folder-nav" id="picker-folder-nav" style="display:none">
+                        <button class="folder-back-btn" id="picker-folder-back"><i class="fas fa-arrow-left"></i> 返回</button>
+                        <span class="folder-breadcrumb" id="picker-breadcrumb"></span>
+                    </div>
+                    <div class="photo-grid" id="photo-grid"></div>
+                    <div class="picker-empty" id="picker-empty" style="display:none">
+                        <i class="fas fa-folder-open"></i> 该文件夹暂无照片
+                    </div>
+                    <div class="picker-pagination" id="picker-pagination" style="display:none">
+                        <button class="page-btn" id="page-prev" disabled><i class="fas fa-chevron-left"></i></button>
+                        <span class="page-info" id="page-info">1 / 1</span>
+                        <button class="page-btn" id="page-next" disabled><i class="fas fa-chevron-right"></i></button>
+                        <div class="page-jump">
+                            <input type="number" id="page-jump-input" min="1" placeholder="页码">
+                            <button class="page-btn" id="page-jump-btn">跳转</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="picker-footer">
+                    <span class="picker-count" id="picker-count"></span>
+                    <button class="btn-secondary" id="picker-import-local"><i class="fas fa-folder-open"></i> 本地导入</button>
+                    <button class="btn-secondary" id="picker-cancel">取消</button>
+                    <button class="btn-primary" id="picker-confirm" disabled><i class="fas fa-check"></i> 添加选中</button>
+                </div>
+                <!-- 预览覆盖层 -->
+                <div class="picker-preview-overlay" id="picker-preview-overlay" style="display:none">
+                    <button class="picker-preview-close" id="picker-preview-close"><i class="fas fa-times"></i></button>
+                    <div class="picker-preview-nav picker-preview-prev" id="picker-preview-prev"><i class="fas fa-chevron-left"></i></div>
+                    <div class="picker-preview-nav picker-preview-next" id="picker-preview-next"><i class="fas fa-chevron-right"></i></div>
+                    <div class="picker-preview-img-wrapper">
+                        <img class="picker-preview-thumb" id="picker-preview-thumb" src="" alt="">
+                        <img class="picker-preview-original" id="picker-preview-original" src="" alt="" style="opacity:0">
+                    </div>
+                    <div class="picker-preview-footer">
+                        <span class="picker-preview-name" id="picker-preview-name"></span>
+                        <button class="picker-preview-check" id="picker-preview-check"><i class="far fa-circle"></i> 选中</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 全屏遮罩 -->
+    <div class="image-viewer-overlay" id="image-viewer-overlay"></div>
+
+    <!-- 原图查看器 -->
+    <div id="photo-fullscreen-viewer">
+        <div class="fullscreen-bg"></div>
+        <button class="fullscreen-close" id="fullscreen-close">
+            <i class="fas fa-times"></i>
+        </button>
+        <div class="fullscreen-title" id="fullscreen-title"></div>
+        <div class="fullscreen-main">
+            <div class="fullscreen-img-wrapper" id="fullscreen-img-wrapper">
+                <div class="fullscreen-loading" id="fullscreen-loading">
+                    <i class="fas fa-spinner fa-spin"></i>
+                </div>
+                <img class="fullscreen-img" id="fullscreen-img" src="" alt="">
+                <div class="fullscreen-error" id="fullscreen-error" style="display:none;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>图片加载失败</span>
+                </div>
+            </div>
+            <div class="fullscreen-notes-panel" id="fullscreen-notes-panel">
+                <div class="fullscreen-notes-header">
+                    <span class="fullscreen-notes-title">备注</span>
+                    <button class="fullscreen-notes-close" id="fullscreen-notes-close" title="关闭">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="fullscreen-notes-list" id="fullscreen-notes-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 批量操作浮动条 -->
+    <div id="bulk-actions-bar" style="display:none;">
+        <span id="bulk-count">0 项已选</span>
+        <button id="bulk-rotate-left" title="向左旋转 15°"><i class="fas fa-undo"></i></button>
+        <button id="bulk-rotate-right" title="向右旋转 15°"><i class="fas fa-redo"></i></button>
+        <button id="bulk-group" title="组合照片">组合</button>
+        <button id="bulk-ungroup" title="取消照片组合">拆分</button>
+        <button id="bulk-delete" class="btn-danger" title="批量删除"><i class="fas fa-trash"></i></button>
+    </div>
+
+    <!-- JavaScript文件 -->
+    <dialog id="project-export" class="project-dialog" aria-label="导出项目">
+        <form method="dialog"><button aria-label="关闭">×</button></form>
+        <h2>导出项目</h2>
+        <fieldset>
+            <label>导出范围 <select id="project-scope"><option value="wall">当前照片墙</option><option value="page">当前页面</option><option value="pick">指定照片墙</option><option value="all">全部照片墙</option></select></label>
+            <div id="project-walls" hidden></div>
+            <label>文件类型 <select id="project-format"><option value="zip">完整项目 ZIP（推荐）</option><option value="json">仅布局 JSON</option></select></label>
+            <p id="project-hint"></p>
+            <label id="music-option"><input type="checkbox" id="project-music"> 包含整个背景音乐库</label>
+        </fieldset>
+        <output aria-live="polite"></output>
+        <button class="primary" id="pack-project">开始导出</button>
+    </dialog>
+    <dialog id="project-import" class="project-dialog" aria-label="导入项目">
+        <form method="dialog"><button aria-label="取消">×</button></form>
+        <h2>导入项目</h2><p></p><output aria-live="polite"></output>
+        <label>导入方式 <select><option value="new">创建新照片墙</option><option value="append">追加为当前墙的新页面</option></select></label>
+        <form method="dialog"><button id="confirm-import" class="primary" value="ok">确认导入</button></form>
+    </dialog>
+    <dialog id="image-export" class="project-dialog" aria-label="保存图片">
+        <form method="dialog"><button aria-label="关闭">×</button></form>
+        <h2>保存当前页面</h2>
+                                <label>格式 <select id="export-format"><option value="png">PNG</option><option value="jpeg">JPEG</option></select></label>
+                                <label>最长边 <select id="export-limit"><option>1920</option><option selected>4000</option><option>6000</option></select> px</label>
+        <button class="primary" id="save-image">保存图片</button>
+    </dialog>
+    <dialog id="materials" aria-labelledby="mat-title">
+        <header><h2 id="mat-title">资源中心</h2><button id="manage-resources">项目资源与检查</button>
+            <button id="mat-folder">＋ 分类</button><button class="accent" id="mat-upload">上传素材</button>
+            <input hidden type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" id="mat-files">
+            <button id="mat-close" aria-label="关闭">×</button>
+        </header>
+        <div class="mat-filter">
+            <input id="mat-search" type="search" placeholder="搜索素材、标签或素材集">
+            <select id="mat-view" aria-label="素材范围">
+                <option value="all">全部素材</option><option value="favorite">♥ 我的收藏</option><option value="pinned">置顶</option>
+                <option value="recent">最近使用</option><option value="new">最近上传</option><option value="unrated">未评分</option>
+                <option value="unused">未引用</option><option value="duplicate">重复检测</option><option value="trash">回收站</option>
+            </select>
+            <select id="mat-category" aria-label="分类"></select>
+            <select id="mat-set" aria-label="个人素材集"><option value="">全部素材集</option></select>
+            <select id="mat-stars" aria-label="最低评分"><option value="0">全部星级</option><option value="5">五星</option><option value="4">四星以上</option><option value="3">三星以上</option><option value="2">二星以上</option><option value="1">已评分</option></select>
+            <select id="mat-sort" aria-label="排序"><option value="score">偏好优先</option><option value="rating">星级优先</option><option value="count">使用频率</option><option value="modified">最近上传</option><option value="size">文件大小</option><option value="name">名称</option></select>
+            <input id="mat-scale" type="range" min="96" max="224" value="136" aria-label="缩略图大小">
+        </div>
+        <div id="mat-folder-actions" hidden>
+            <button id="mat-move-all">移动分类内全部素材</button>
+            <button id="mat-delete-folder" class="purge">删除分类</button>
+            <select id="mat-deleted" aria-label="已删除分类"></select>
+            <button id="mat-restore-folder">还原分类及素材</button>
+        </div>
+        <div class="mat-body"><section id="mat-grid"></section><aside id="mat-detail"></aside></div>
+        <footer><output id="mat-status" aria-live="polite"></output><button id="mat-all">全选</button>
+            <select id="mat-action" aria-label="批量操作"><option value="">批量操作</option>
+                <option value="favorite">收藏</option><option value="unfavorite">取消收藏</option><option value="rating">评分</option>
+                <option value="collection">设置个人素材集</option><option value="tags">编辑标签</option><option value="category">移动分类</option>
+                <option value="trash">移入回收站</option><option value="restore">恢复</option><option value="purge">彻底删除</option>
+            </select>
+        </footer>
+    </dialog>
+    <dialog id="mat-destination" class="project-dialog">
+        <form method="dialog">
+            <h2>选择目标分类</h2>
+            <p></p>
+            <select aria-label="目标分类"></select>
+            <button value="cancel">取消</button>
+            <button value="ok" class="accent">确定</button>
+        </form>
+    </dialog>
+    <dialog id="mat-preview"><button aria-label="关闭预览">×</button><img alt="素材预览"><div>
+        <button id="mat-prev" aria-label="上一个">‹</button>
+        <select id="mat-backdrop" aria-label="预览背景"><option value="">透明格</option><option value="#fff">白色</option><option value="#151515">黑色</option></select>
+        <input id="mat-zoom" type="range" min="50" max="300" value="100" aria-label="预览缩放">
+        <button id="mat-next" aria-label="下一个">›</button></div></dialog>
+    <dialog id="resources">
+        <form method="dialog"><button aria-label="关闭">×</button></form>
+        <h2>资源管理</h2>
+        <input type="search" placeholder="搜索图片、照片墙或页面" aria-label="搜索资源">
+        <ul></ul><output aria-live="polite"></output>
+        <button id="check-images">检查图片</button>
+
+    </dialog>
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>

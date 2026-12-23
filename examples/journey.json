@@ -1,0 +1,107 @@
+{
+  "currentWallId": "journey",
+  "walls": [
+    {
+      "id": "journey",
+      "name": "山间一日",
+      "pages": [
+        {
+          "id": "scenes",
+          "name": "第一天",
+          "photos": [
+            {
+              "id": "scene0",
+              "url": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MDAiIGhlaWdodD0iMjgwIj48cGF0aCBmaWxsPSIjZjRjMzkxIiBkPSJNMCAwSDQwMFYyODBIMFoiLz48Y2lyY2xlIGZpbGw9IiNmZmYzYmUiIGN4PSIxMDAiIGN5PSI4NiIgcj0iNDIiLz48cGF0aCBmaWxsPSIjOTM1MDU2IiBkPSJNMCAxNTVMOTQgOTNMMjIxIDE4MEwzMTUgMTE0TDQwMCAxNjhWMjgwSDBaIi8+PHBhdGggZmlsbD0iI2Y0YzM5MSIgb3BhY2l0eT0iLjQiIGQ9Ik0wIDIwOEg0MDBWMjgwSDBaIi8+PC9zdmc+",
+              "position": {
+                "x": 100,
+                "y": 170
+              },
+              "size": {
+                "width": 400,
+                "height": 280
+              },
+              "scale": 1,
+              "rotation": -6,
+              "radius": 16,
+              "decorations": []
+            },
+            {
+              "id": "scene1",
+              "url": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MDAiIGhlaWdodD0iMjgwIj48cGF0aCBmaWxsPSIjOTljYmQ0IiBkPSJNMCAwSDQwMFYyODBIMFoiLz48Y2lyY2xlIGZpbGw9IiNmZGY0ZGMiIGN4PSIxOTAiIGN5PSI4NiIgcj0iNDIiLz48cGF0aCBmaWxsPSIjMjg2MTY0IiBkPSJNMCAxNTVMOTQgOTNMMjIxIDE4MEwzMTUgMTE0TDQwMCAxNjhWMjgwSDBaIi8+PHBhdGggZmlsbD0iIzk5Y2JkNCIgb3BhY2l0eT0iLjQiIGQ9Ik0wIDIwOEg0MDBWMjgwSDBaIi8+PC9zdmc+",
+              "position": {
+                "x": 620,
+                "y": 320
+              },
+              "size": {
+                "width": 400,
+                "height": 280
+              },
+              "scale": 1,
+              "rotation": 0,
+              "radius": 16,
+              "decorations": []
+            },
+            {
+              "id": "scene2",
+              "url": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MDAiIGhlaWdodD0iMjgwIj48cGF0aCBmaWxsPSIjMzIzYjYyIiBkPSJNMCAwSDQwMFYyODBIMFoiLz48Y2lyY2xlIGZpbGw9IiNkYmQ5ZmYiIGN4PSIyODAiIGN5PSI4NiIgcj0iNDIiLz48cGF0aCBmaWxsPSIjMjMyNDQyIiBkPSJNMCAxNTVMOTQgOTNMMjIxIDE4MEwzMTUgMTE0TDQwMCAxNjhWMjgwSDBaIi8+PHBhdGggZmlsbD0iIzMyM2I2MiIgb3BhY2l0eT0iLjQiIGQ9Ik0wIDIwOEg0MDBWMjgwSDBaIi8+PC9zdmc+",
+              "position": {
+                "x": 1140,
+                "y": 170
+              },
+              "size": {
+                "width": 400,
+                "height": 280
+              },
+              "scale": 1,
+              "rotation": 6,
+              "radius": 16,
+              "decorations": []
+            }
+          ],
+          "nodes": [],
+          "connections": [
+            {
+              "id": "line0",
+              "fromType": "photo",
+              "toType": "photo",
+              "fromId": "scene0",
+              "toId": "scene1"
+            },
+            {
+              "id": "line1",
+              "fromType": "photo",
+              "toType": "photo",
+              "fromId": "scene1",
+              "toId": "scene2"
+            }
+          ],
+          "bgDecorations": [],
+          "canvasBounds": {
+            "width": 1640,
+            "height": 780
+          },
+          "index": 0,
+          "canvasState": {
+            "scale": 0.55,
+            "offset": {
+              "x": -451,
+              "y": -214
+            },
+            "center": {
+              "x": 820,
+              "y": 390
+            }
+          },
+          "bgTile": {
+            "enabled": false,
+            "src": null,
+            "tileSize": 200,
+            "opacity": 1
+          },
+          "defaultConnectionColor": "#577474"
+        }
+      ],
+      "currentPageId": "scenes"
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+/* ===== 移动端组件 ===== */
+.mobile-menu-toggle {
+    display: none;
+    position: absolute;
+    top: calc(12px + env(safe-area-inset-top));
+    left: calc(12px + env(safe-area-inset-left));
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    font-size: 1.1rem;
+    z-index: 60;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-md);
+    cursor: pointer;
+}
+
+.mobile-bottom-bar {
+    display: none;
+    position: fixed;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--bg-card);
+    border: 1px solid var(--border-color-strong);
+    border-radius: 28px;
+    padding: 6px;
+    gap: 4px;
+    z-index: 60;
+    box-shadow: var(--shadow-lg);
+    flex-direction: row;
+    max-width: calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right) - 24px);
+}
+
+.mobile-bottom-bar button {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.mobile-bottom-bar button.active {
+    background: var(--color-primary);
+    color: white;
+}
+
+.mobile-context-menu {
+    position: absolute;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color-strong);
+    border-radius: var(--border-radius-sm);
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    z-index: 200;
+    box-shadow: var(--shadow-lg);
+    min-width: 140px;
+}
+
+.mobile-context-menu button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border: none;
+    background: transparent;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    border-radius: 6px;
+    cursor: pointer;
+    text-align: left;
+}
+
+.mobile-context-menu button:hover {
+    background: var(--bg-tertiary);
+}
+
+.mobile-context-menu button[data-action="delete"] {
+    color: var(--color-danger);
+}
+@media (max-width: 768px) {
+    #wall-map { bottom: 110px; }
+    #mobile-bottom-bar { max-width: 97vw; overflow-x: auto; z-index: 1100; }
+    #mobile-map[aria-pressed=true] { color: #25b490; }
+}
