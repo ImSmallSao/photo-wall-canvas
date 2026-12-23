@@ -39,6 +39,16 @@ with TemporaryDirectory() as directory, sync_playwright() as pw:
         page.click('#confirm-import')
         page.wait_for_function("wall.getCurrentWall().name === '山间一日' && wall.getCurrentPage().photos.length === 3")
         page.wait_for_function("document.querySelectorAll('.photo-wrapper img').length === 3 && [...document.querySelectorAll('.photo-wrapper img')].every(i=>i.naturalWidth)")
+        page.wait_for_timeout(450)
+        assert page.evaluate("""() => {
+            const area = wall.elements.canvasWrapper.getBoundingClientRect();
+            const items = document.querySelectorAll('.photo-item, .node');
+            return items.length === 6 && [...items].every(el => {
+                const r = el.getBoundingClientRect();
+                return r.left >= area.left && r.right <= area.right &&
+                       r.top >= area.top && r.bottom <= area.bottom;
+            });
+        }"""), "Sample project did not fit inside the canvas"
         assert not errors, errors
         print("PASS: blank install and demo import")
     finally:

@@ -4,6 +4,12 @@
 
 **v0.9.0 Beta 1 · 仅供本机和受信任用户试用**  [English](README_EN.md) · [部署和备份](docs/deployment.md) · [安全说明](SECURITY.md) · [第三方许可](THIRD_PARTY_NOTICES.md)
 
+![山间一日的画布全景，三幅原创插画通过时间节点连接](docs/media/overview.png)
+
+**[观看 24 秒操作演示](https://raw.githubusercontent.com/ImSmallSao/photo-wall-canvas/main/docs/media/demo.mp4)** · [照片编辑界面](docs/media/editor.png) · [示例项目](examples/journey.json)
+
+拖动时间节点，观察曲线如何跟随。选中照片后可以调整圆角和边框，拖动画布空白处可保留当前编辑状态。视频为真实浏览器录屏，带中文操作提示，无声音。
+
 ## 快速开始
 
 在项目目录执行 `docker compose up -d --build`，或按下文使用 PHP 直接运行。打开 http://127.0.0.1:8000/ 创建首个管理员，再上传图片或从「导入项目」打开 [示例照片墙](examples/journey.json)。
@@ -46,6 +52,10 @@ php -S 127.0.0.1:8000 router.php
 | js/history.js、js/persistence.js | 页面历史、草稿、保存与导入导出 |
 | api/ | PHP 接口和文件存储 |
 | data/、uploads/、image/、thumbnails/ | 运行数据、素材和缓存 |
+
+## 照片编辑
+
+![编辑日出插画时的旋转手柄、照片预览与右侧属性面板](docs/media/editor.png)
 
 ## 快捷键
 
