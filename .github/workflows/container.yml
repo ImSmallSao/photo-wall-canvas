@@ -15,9 +15,9 @@ jobs:
         run: |
           set -eu
           base=http://127.0.0.1:8000
-          curl --retry 10 --retry-connrefused -fsS "$base/" | grep 'js/app.js' >/dev/null
+          curl --retry 10 --retry-all-errors --retry-delay 1 -fsS "$base/" | grep 'js/app.js' >/dev/null
           curl -fsS "$base/api/auth.php?action=status" | jq -e '.setupRequired'
           curl -fsS -H 'Content-Type: application/json' -d "{\"username\":\"demo\",\"password\":\"Test9$(openssl rand -hex 16)\"}" "$base/api/auth.php?action=setup" >/dev/null
           docker compose restart
-          curl --retry 10 --retry-connrefused -fsS "$base/api/auth.php?action=status" | jq -e '.setupRequired == false'
+          curl --retry 10 --retry-all-errors --retry-delay 1 -fsS "$base/api/auth.php?action=status" | jq -e '.setupRequired == false'
           test "$(curl -s -o /dev/null -w '%{http_code}' "$base/data/users.json")" = 404
